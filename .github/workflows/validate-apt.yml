@@ -116,9 +116,19 @@ jobs:
         run: |
           set -euo pipefail
 
-          echo "deb [arch=amd64 signed-by=$GITHUB_WORKSPACE/teralab-archive-keyring.gpg] file:$REPO trixie main" \
+          SOURCE_KEY="$GITHUB_WORKSPACE/teralab-archive-keyring.gpg"
+          APT_KEY="$RUNNER_TEMP/teralab-archive-keyring.gpg"
+
+          if grep -aq 'BEGIN PGP PUBLIC KEY BLOCK' "$SOURCE_KEY"; then
+            gpg --batch --yes --dearmor \
+              --output "$APT_KEY" "$SOURCE_KEY"
+          else
+            cp "$SOURCE_KEY" "$APT_KEY"
+          fi
+
+          echo "deb [arch=amd64 signed-by=$APT_KEY] file:$REPO trixie main" \
             | sudo tee /etc/apt/sources.list.d/teralab-validation.list
 
           sudo apt-get update
 
-          apt-cache policy teralab-apt-validation
+        apt-cache policy teralab-apt-validation
