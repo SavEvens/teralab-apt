@@ -1,0 +1,288 @@
+name: Publish TeraLab APT Repository
+
+on:
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: "Published TeraLab release tag (e.g. v1.6.0)"
+        required: true
+        type: string
+
+  repository_dispatch:
+    types: [teralab-release-published]
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: apt-repository-publish
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    name: Import and publish APT repository
+    runs-on: ubuntu-latest
+
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
+      - name: Determine release tag
+        env:
+          MANUAL_TAG: ${{ inputs.release_tag }}
+          DISPATCH_TAG: ${{ github.event.client_payload.tag }}
+        run: |
+          set -euo pipefail
+
+          RELEASE_TAG="${DISPATCH_TAG:-$MANUAL_TAG}"
+
+          if [[ ! "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "Invalid or missing stable release tag: $RELEASE_TAG"
+            exit 1
+          fi
+
+          echo "RELEASE_TAG=$RELEASE_TAG" >> "$GITHUB_ENV"
+          echo "Publishing release: $RELEASE_TAG"
+
+      - name: Checkout persistent repository state
+        uses: actions/checkout@v4
+        with:
+          ref: apt-state
+          path: apt-state
+          fetch-depth: 0
+
+      - name: Checkout public repository configuration
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          path: source
+
+      - name: Install repository tools
+        run: |
+          set -euo pipefail
+
+          sudo apt-get update
+          sudo apt-get install -y reprepro gnupg gpg-agent
+
+          gh --version
+
+      - name: Verify TeraLab release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+
+          RELEASE=$(gh release view "$RELEASE_TAG" \
+            --repo SavEvens/TeraLab \
+            --json tagName,isDraft,isPrerelease)
+
+          TAG=$(jq -r '.tagName' <<< "$RELEASE")
+          IS_DRAFT=$(jq -r '.isDraft' <<< "$RELEASE")
+          IS_PRERELEASE=$(jq -r '.isPrerelease' <<< "$RELEASE")
+
+          if [[ "$TAG" != "$RELEASE_TAG" ]]; then
+            echo "Release tag mismatch."
+            exit 1
+          fi
+
+          if [[ "$IS_DRAFT" == "true" ]]; then
+            echo "Refusing to publish a draft release."
+            exit 1
+          fi
+
+          if [[ "$IS_PRERELEASE" == "true" ]]; then
+            echo "Refusing to publish a prerelease."
+            exit 1
+          fi
+
+          echo "Verified published stable release: $TAG"
+
+      - name: Import and unlock signing key
+        env:
+          APT_GPG_PRIVATE_KEY: ${{ secrets.APT_GPG_PRIVATE_KEY }}
+          APT_GPG_PASSPHRASE: ${{ secrets.APT_GPG_PASSPHRASE }}
+          APT_GPG_KEY_ID: ${{ secrets.APT_GPG_KEY_ID }}
+        run: |
+          set -euo pipefail
+
+          mkdir -p "$HOME/.gnupg"
+          chmod 700 "$HOME/.gnupg"
+
+          printf '%s' "$APT_GPG_PRIVATE_KEY" | gpg --batch --import
+
+          cat > "$HOME/.gnupg/gpg-agent.conf" <<'EOF'
+          allow-preset-passphrase
+          EOF
+
+          gpgconf --kill gpg-agent || true
+          gpgconf --launch gpg-agent
+
+          KEYGRIP=$(gpg --batch --with-colons --with-keygrip \
+            --list-secret-keys "$APT_GPG_KEY_ID" |
+            awk -F: '$1 == "grp" {print $10; exit}')
+
+          if [[ -z "$KEYGRIP" ]]; then
+            echo "Could not find the signing key."
+            exit 1
+          fi
+
+          PRESET=$(command -v gpg-preset-passphrase || true)
+
+          if [[ -z "$PRESET" ]]; then
+            PRESET=$(find /usr/lib/gnupg -type f \
+              -name gpg-preset-passphrase -print -quit)
+          fi
+
+          if [[ -z "$PRESET" ]]; then
+            echo "gpg-preset-passphrase was not found."
+            exit 1
+          fi
+
+          printf '%s' "$APT_GPG_PASSPHRASE" |
+            "$PRESET" --preset "$KEYGRIP"
+
+          echo "Signing key imported and unlocked."
+
+      - name: Download and validate TeraLab release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+
+          mkdir -p "$RUNNER_TEMP/incoming"
+
+          gh release download "$RELEASE_TAG" \
+            --repo SavEvens/TeraLab \
+            --pattern 'teralab_*_amd64.deb' \
+            --pattern 'teralab_*_amd64.deb.sha256' \
+            --dir "$RUNNER_TEMP/incoming"
+
+          mapfile -t DEBS < <(
+            find "$RUNNER_TEMP/incoming" -maxdepth 1 \
+              -type f -name 'teralab_*_amd64.deb'
+          )
+
+          mapfile -t CHECKSUMS < <(
+            find "$RUNNER_TEMP/incoming" -maxdepth 1 \
+              -type f -name 'teralab_*_amd64.deb.sha256'
+          )
+
+          if [[ ${#DEBS[@]} -ne 1 || ${#CHECKSUMS[@]} -ne 1 ]]; then
+            echo "Expected exactly one package and one checksum."
+            exit 1
+          fi
+
+          DEB="${DEBS[0]}"
+          CHECKSUM="${CHECKSUMS[0]}"
+
+          EXPECTED_HASH=$(awk 'NR == 1 {print $1}' "$CHECKSUM")
+
+          if [[ ! "$EXPECTED_HASH" =~ ^[[:xdigit:]]{64}$ ]]; then
+            echo "Invalid SHA256 checksum file."
+            exit 1
+          fi
+
+          printf '%s  %s\n' "$EXPECTED_HASH" "$DEB" |
+            sha256sum --check -
+
+          PACKAGE=$(dpkg-deb -f "$DEB" Package)
+          VERSION=$(dpkg-deb -f "$DEB" Version)
+          ARCH=$(dpkg-deb -f "$DEB" Architecture)
+
+          EXPECTED_VERSION="${RELEASE_TAG#v}-1"
+
+          if [[ "$PACKAGE" != "teralab" ]]; then
+            echo "Unexpected package name: $PACKAGE"
+            exit 1
+          fi
+
+          if [[ "$VERSION" != "$EXPECTED_VERSION" ]]; then
+            echo "Unexpected package version: $VERSION"
+            echo "Expected: $EXPECTED_VERSION"
+            exit 1
+          fi
+
+          if [[ "$ARCH" != "amd64" ]]; then
+            echo "Unexpected package architecture: $ARCH"
+            exit 1
+          fi
+
+          echo "DEB_PATH=$DEB" >> "$GITHUB_ENV"
+          echo "PACKAGE_VERSION=$VERSION" >> "$GITHUB_ENV"
+
+          echo "Validated $PACKAGE $VERSION ($ARCH)"
+
+      - name: Import package into reprepro
+        env:
+          APT_GPG_KEY_ID: ${{ secrets.APT_GPG_KEY_ID }}
+        run: |
+          set -euo pipefail
+
+          STATE_DIR="$GITHUB_WORKSPACE/apt-state/state"
+
+          mkdir -p "$STATE_DIR/conf"
+
+          cp source/conf/distributions \
+            "$STATE_DIR/conf/distributions"
+
+          sed -i "s/^SignWith:.*/SignWith: ${APT_GPG_KEY_ID}/" \
+            "$STATE_DIR/conf/distributions"
+
+          # Avoid duplicate-version errors when recovering a previous run.
+          if reprepro -b "$STATE_DIR" list trixie teralab |
+            grep -Fq "teralab $PACKAGE_VERSION"; then
+            echo "TeraLab $PACKAGE_VERSION is already in the repository."
+            echo "Skipping duplicate import."
+          else
+            reprepro -b "$STATE_DIR" includedeb trixie "$DEB_PATH"
+          fi
+
+      - name: Save persistent repository state
+        run: |
+          set -euo pipefail
+
+          git -C apt-state config user.name "github-actions[bot]"
+          git -C apt-state config user.email \
+            "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git -C apt-state add state/conf state/db state/pool state/dists
+
+          if ! git -C apt-state diff --cached --quiet; then
+            git -C apt-state commit \
+              -m "Publish TeraLab ${RELEASE_TAG}"
+
+            git -C apt-state push origin HEAD:apt-state
+          else
+            echo "No repository state changes."
+          fi
+
+      - name: Prepare public APT repository
+        run: |
+          set -euo pipefail
+
+          mkdir -p public
+
+          cp -a apt-state/state/dists public/
+          cp -a apt-state/state/pool public/
+
+          cp source/teralab-archive-keyring.gpg public/
+
+          touch public/.nojekyll
+
+          echo "Prepared public repository contents:"
+          find public -maxdepth 3 -type f | sort
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: public
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
