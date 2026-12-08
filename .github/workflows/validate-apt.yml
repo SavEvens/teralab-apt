@@ -1,4 +1,3 @@
-
 name: Validate APT Repository
 
 on:
@@ -43,10 +42,17 @@ jobs:
             --list-secret-keys "$APT_GPG_KEY_ID" |
             awk -F: '$1 == "grp" {print $10; exit}')
 
-          test -n "$KEYGRIP"
+          if [[ -z "$KEYGRIP" ]]; then
+            echo "Signing key not found."
+            exit 1
+          fi
 
           PRESET=$(find /usr/lib/gnupg -name gpg-preset-passphrase -print -quit)
-          test -n "$PRESET"
+
+          if [[ -z "$PRESET" ]]; then
+            echo "gpg-preset-passphrase not found."
+            exit 1
+          fi
 
           printf '%s' "$APT_GPG_PASSPHRASE" |
             "$PRESET" --preset "$KEYGRIP"
@@ -119,6 +125,7 @@ jobs:
           SOURCE_KEY="$GITHUB_WORKSPACE/teralab-archive-keyring.gpg"
           APT_KEY="$RUNNER_TEMP/teralab-archive-keyring.gpg"
 
+          # Ensure the key is in binary OpenPGP format.
           if grep -aq 'BEGIN PGP PUBLIC KEY BLOCK' "$SOURCE_KEY"; then
             gpg --batch --yes --dearmor \
               --output "$APT_KEY" "$SOURCE_KEY"
@@ -126,9 +133,24 @@ jobs:
             cp "$SOURCE_KEY" "$APT_KEY"
           fi
 
-          echo "deb [arch=amd64 signed-by=$APT_KEY] file:$REPO trixie main" \
+          # Confirm the expected public key is present.
+          gpg --show-keys --with-colons "$APT_KEY" |
+            grep -q '260AB317ED144E2B'
+
+          # Install the key where APT can access it.
+          sudo install -D -m 0644 \
+            "$APT_KEY" \
+            /etc/apt/keyrings/teralab-archive-keyring.gpg
+
+          echo "deb [arch=amd64 signed-by=/etc/apt/keyrings/teralab-archive-keyring.gpg] file:$REPO trixie main" \
             | sudo tee /etc/apt/sources.list.d/teralab-validation.list
 
           sudo apt-get update
 
+          echo "Checking package availability..."
           apt-cache policy teralab-apt-validation
+
+          apt-cache show teralab-apt-validation |
+            grep -E '^(Package|Version|Architecture):'
+
+          echo "APT repository validation completed successfully."
