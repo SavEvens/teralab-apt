@@ -131,4 +131,4 @@ jobs:
 
           sudo apt-get update
 
-        apt-cache policy teralab-apt-validation
+          apt-cache policy teralab-apt-validation
