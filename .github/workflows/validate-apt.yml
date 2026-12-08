@@ -1,0 +1,122 @@
+
+name: Validate APT Repository
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Test package generation and signing
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y reprepro gnupg gpg-agent dpkg-dev
+
+      - name: Import and unlock signing key
+        env:
+          APT_GPG_PRIVATE_KEY: ${{ secrets.APT_GPG_PRIVATE_KEY }}
+          APT_GPG_PASSPHRASE: ${{ secrets.APT_GPG_PASSPHRASE }}
+          APT_GPG_KEY_ID: ${{ secrets.APT_GPG_KEY_ID }}
+        run: |
+          set -euo pipefail
+
+          export GNUPGHOME="$RUNNER_TEMP/gnupg"
+          mkdir -m 700 -p "$GNUPGHOME"
+          echo "GNUPGHOME=$GNUPGHOME" >> "$GITHUB_ENV"
+
+          printf '%s' "$APT_GPG_PRIVATE_KEY" | gpg --batch --import
+
+          echo "allow-preset-passphrase" >> "$GNUPGHOME/gpg-agent.conf"
+          gpgconf --kill gpg-agent || true
+          gpgconf --launch gpg-agent
+
+          KEYGRIP=$(gpg --batch --with-colons --with-keygrip \
+            --list-secret-keys "$APT_GPG_KEY_ID" |
+            awk -F: '$1 == "grp" {print $10; exit}')
+
+          test -n "$KEYGRIP"
+
+          PRESET=$(find /usr/lib/gnupg -name gpg-preset-passphrase -print -quit)
+          test -n "$PRESET"
+
+          printf '%s' "$APT_GPG_PASSPHRASE" |
+            "$PRESET" --preset "$KEYGRIP"
+
+          gpg --batch --list-secret-keys "$APT_GPG_KEY_ID"
+
+      - name: Build disposable test package
+        run: |
+          set -euo pipefail
+
+          mkdir -p "$RUNNER_TEMP/test-package/DEBIAN"
+
+          cat > "$RUNNER_TEMP/test-package/DEBIAN/control" <<'EOF'
+          Package: teralab-apt-validation
+          Version: 0.0.1
+          Architecture: amd64
+          Maintainer: TeraLab Repository Test <apt@teralab>
+          Description: Temporary package used to validate APT repository publishing
+          EOF
+
+          dpkg-deb --build \
+            "$RUNNER_TEMP/test-package" \
+            "$RUNNER_TEMP/teralab-apt-validation_0.0.1_amd64.deb"
+
+      - name: Generate and sign temporary APT repository
+        env:
+          APT_GPG_KEY_ID: ${{ secrets.APT_GPG_KEY_ID }}
+        run: |
+          set -euo pipefail
+
+          REPO="$RUNNER_TEMP/test-repository"
+          mkdir -p "$REPO/conf"
+
+          cat > "$REPO/conf/distributions" <<EOF
+          Origin: SavEvens
+          Label: TeraLab Validation
+          Suite: stable
+          Codename: trixie
+          Architectures: amd64
+          Components: main
+          Description: Temporary TeraLab APT validation repository
+          SignWith: ${APT_GPG_KEY_ID}
+          EOF
+
+          reprepro -b "$REPO" includedeb trixie \
+            "$RUNNER_TEMP/teralab-apt-validation_0.0.1_amd64.deb"
+
+          test -s "$REPO/dists/trixie/Release"
+          test -s "$REPO/dists/trixie/Release.gpg"
+
+          echo "REPO=$REPO" >> "$GITHUB_ENV"
+
+      - name: Verify repository signature
+        run: |
+          set -euo pipefail
+
+          gpgv \
+            --keyring "$GITHUB_WORKSPACE/teralab-archive-keyring.gpg" \
+            "$REPO/dists/trixie/Release.gpg" \
+            "$REPO/dists/trixie/Release"
+
+          echo "APT repository signature verified successfully."
+
+      - name: Test APT client access
+        run: |
+          set -euo pipefail
+
+          echo "deb [arch=amd64 signed-by=$GITHUB_WORKSPACE/teralab-archive-keyring.gpg] file:$REPO trixie main" \
+            | sudo tee /etc/apt/sources.list.d/teralab-validation.list
+
+          sudo apt-get update
+
+          apt-cache policy teralab-apt-validation
