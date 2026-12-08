@@ -62,6 +62,8 @@ jobs:
           cat > "$RUNNER_TEMP/test-package/DEBIAN/control" <<'EOF'
           Package: teralab-apt-validation
           Version: 0.0.1
+          Section: misc
+          Priority: optional
           Architecture: amd64
           Maintainer: TeraLab Repository Test <apt@teralab>
           Description: Temporary package used to validate APT repository publishing
