@@ -1,0 +1,8 @@
+Origin: SavEvens
+Label: TeraLab
+Suite: stable
+Codename: trixie
+Architectures: amd64
+Components: main
+Description: TeraLab APT repository for Debian 13 (Trixie)
+SignWith: yes
