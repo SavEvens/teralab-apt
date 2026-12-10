@@ -1,0 +1,6 @@
+Archive: prerelease
+Component: main
+Origin: SavEvens
+Label: TeraLab
+Architecture: amd64
+Description: TeraLab prerelease APT repository for Debian 13 (Trixie)

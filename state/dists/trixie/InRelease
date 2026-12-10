@@ -1,0 +1,37 @@
+-----BEGIN PGP SIGNED MESSAGE-----
+Hash: SHA512
+
+Origin: SavEvens
+Label: TeraLab
+Suite: stable
+Codename: trixie
+Date: Thu, 10 Dec 2026 02:20:22 UTC
+Architectures: amd64
+Components: main
+Description: TeraLab APT repository for Debian 13 (Trixie)
+MD5Sum:
+ d41d8cd98f00b204e9800998ecf8427e 0 main/binary-amd64/Packages
+ 7029066c27ac6f5ef18d660d5741979a 20 main/binary-amd64/Packages.gz
+ 83424f1ccc069bd6b025b60bc2dc2242 143 main/binary-amd64/Release
+SHA1:
+ da39a3ee5e6b4b0d3255bfef95601890afd80709 0 main/binary-amd64/Packages
+ 46c6643f07aa7f6bfe7118de926b86defc5087c4 20 main/binary-amd64/Packages.gz
+ 94efbd36a39a5730a43b375a1efd842378ad4311 143 main/binary-amd64/Release
+SHA256:
+ e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 0 main/binary-amd64/Packages
+ 59869db34853933b239f1e2219cf7d431da006aa919635478511fabbfc8849d2 20 main/binary-amd64/Packages.gz
+ e7ca50793b6fb3c4a454acac6e41cc93d95cb72d0bf7533eb86b0313916bb825 143 main/binary-amd64/Release
+-----BEGIN PGP SIGNATURE-----
+
+iQGzBAEBCgAdFiEE+7hjAerGS6TzYu6JJgqzF+0UTisFAmsaDGYACgkQJgqzF+0U
+Tis3BAv+PcGvWaI7MevUBcFQgS+m5ELulhBzQjKFlyx0KN8wtZ23blj9Ib+qri9K
+p9nchU3gOhGadI1UI9CcdQ4FmhUDXT12aYqN1CSkkIVQIXq429R7eLN9dHjWeyVq
+L3ytSTD8vL3tDQK112NKMhRTKVjDIV8xMcGxC/5NylQH6GvtFaIMrep/51ELMafb
+tZAyNcY+HqskodZ0Cvtt86ZdV3yQk78g+pdp5KgK8Skh+2/+LLxcCr1g4VLnIqyX
+vZBmzlMBEaKGM7ROXWDLaHPCOneUXvY7MoqlHyseYMQiVgpUQYNVteul4aAJU2k7
+cii/Tt6TPx4jXT1YGc5IE0IeNrzwSTbUkuv88o1MMW9sEKGvrq7zzPma4OMhOSnZ
+v54iJ4cWMfKpBsEAtAEh1ezqz+3v2habZEyBUCmMOE945Yq+lpyy6490cGv9GdVa
+/kVYH1GdvnWIWehdzpDkXuCLl5QR6Odsq5HIVxOD1AlSYqdQt6UKMdrHPFqV6cl3
+5PbT5XVK
+=wFtt
+-----END PGP SIGNATURE-----
