@@ -63,9 +63,14 @@ sudo apt-get update
 - Releases are published in [SavEvens/TeraLab](https://github.com/SavEvens/TeraLab).
   Supported tags: `vMAJOR.MINOR.PATCH` (stable) and
   `vMAJOR.MINOR.PATCH-rcN` (prerelease).
-- Run **Publish TeraLab APT Repository** (`workflow_dispatch`, tag input) or
-  send a `teralab-release-published` `repository_dispatch` with
-  `client_payload.tag`.
+- Publishing is triggered automatically by TeraLab's **Publish release**
+  workflow in [SavEvens/TeraLab](https://github.com/SavEvens/TeraLab):
+  running it with a tag un-drafts the GitHub release and sends a
+  `teralab-release-published` `repository_dispatch` with
+  `client_payload.tag` to this repository, which the publish workflow
+  above accepts. As a fallback, run **Publish TeraLab APT Repository**
+  (`workflow_dispatch`, tag input) here directly, or send the
+  `repository_dispatch` by hand.
 - Routing is automatic and fail-closed: the GitHub release’s prerelease
   flag decides the suite, and the tag shape must agree
   (`scripts/deb-version.sh`). An rc can never land in stable.
