@@ -5,7 +5,7 @@ Origin: SavEvens
 Label: TeraLab
 Suite: prerelease
 Codename: trixie-prerelease
-Date: Thu, 10 Dec 2026 02:20:22 UTC
+Date: Thu, 10 Dec 2026 02:24:09 UTC
 Architectures: amd64
 Components: main
 Description: TeraLab prerelease APT repository for Debian 13 (Trixie)
@@ -23,15 +23,15 @@ SHA256:
  5a7d0fe19ee1792335755273d43527c890e944a1c87f2e65de31f53cf7b77a13 158 main/binary-amd64/Release
 -----BEGIN PGP SIGNATURE-----
 
-iQGzBAEBCgAdFiEE+7hjAerGS6TzYu6JJgqzF+0UTisFAmsaDGcACgkQJgqzF+0U
-TisLaQwAl/sekMqiL+QNJh65lgKnOOHJpid+/ruRmvx5Go63IXHwJFAGVYk7ximD
-pjP/y6XqrmvT//gC7EG/vnKue4/Fc87bjrS7RctLcmyGsgd9xW/poM821s0mtB6p
-VBm/kNgF5D1Bd3LTaRmGcPiCYgexypfL/Xe6eZGi5oC5daddSwieNlGB9FDBWFjt
-Mv472Z7Cbz36eXTpa03grd0AgjuFKESJZUeCVjV3m/pMIExl2mTjObbKfKfZZWsE
-N6bB2Bj3lFGlG2tlq/CchvsF6BCrRY+00Wjppc9LdDghd0uZQhAjf7BFwH3QeZ/z
-5YF9KHsl+PMcASO9oXDx3kJ9kXRdIX8/87P3LKvQjHSLBgfsxXlFBrG1qJLhOZ+G
-yhztpzxtVxzf9jkQ18elaPIOhG7J1v8x/OzpWltmxJnGaQqwOTvwcpGvtNUjYVzG
-jFIYnxDGSjAAknKYOjXNirN9kZ8wNpRdIJ32zFdvu52tSuwy9Q8APUYd1/vivCR+
-7ThK/wWS
-=ftDH
+iQGzBAEBCgAdFiEE+7hjAerGS6TzYu6JJgqzF+0UTisFAmsaDUoACgkQJgqzF+0U
+Tiu1lgwAiYN8LwfwzWvfmC0ErqPFCdtKj7WZIl/i/iDpitmhqOkInTYRc0EQg+Qi
+lT9PuYPqKhb2xPCroTF/EgAfLaJP/YSdVTY4mNISSIfxZof8zgkJIlXcg0fkWrgu
+ae+PeIC+AO1bUYHJe5hQF8mzwjMZzM3EN+jVX/B4FAeeV/cbjIPBQegWMhWBtoOi
+aYkirjRXF6DTUxXJaznc7zFWerOSLk0vwGgl0z0dtwBVXg15k2uyPHZMw0toMuH5
+YaZEz9B564/vRL+fXjzj653IG6ykdSoBmS2HzxvfyRrOlF+WJuGIhJiyv/XVA0bt
+cQNQZ1cjU/TjLVZJW6bYRY+O/KM2W17WpquNVn1cTKQ9vSzLS9avnYX/OB7qprPG
+XOUTJx/jSQ38LzQ9WYbc7kHAOSvK2lp/pd/rLDyMH41NiFATEU8cSdgxrR+O5zF3
+S9se7FNQE3PJEb8t9ky+37TkQVUZSZsLAJ1pazGZSDplQTB5NQBCAdLCUf9lRMmS
+dcGiExl4
+=fTqD
 -----END PGP SIGNATURE-----
