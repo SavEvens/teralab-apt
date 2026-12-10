@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>TeraLab APT Repository</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  body { font-family: system-ui, sans-serif; margin: 2rem auto; max-width: 44rem; padding: 0 1rem; line-height: 1.5; }
+  pre { background: #f4f4f4; padding: 1rem; overflow-x: auto; }
+  code { font-size: 0.92em; }
+</style>
+</head>
+<body>
+<h1>TeraLab APT Repository</h1>
+<p>Official APT repository for
+<a href="https://github.com/SavEvens/TeraLab">TeraLab</a> on Debian 13 (Trixie).
+Full installation and upgrade instructions are in the
+<a href="https://github.com/SavEvens/teralab-apt#readme">repository README</a>.</p>
+
+<h2>Prerelease (current: v1.6.0-rc1)</h2>
+<pre>sudo install -D -m 0644 teralab-archive-keyring.gpg /etc/apt/keyrings/teralab-archive-keyring.gpg
+echo "deb [arch=amd64 signed-by=/etc/apt/keyrings/teralab-archive-keyring.gpg] https://savevens.github.io/teralab-apt/ trixie-prerelease main" \
+  | sudo tee /etc/apt/sources.list.d/teralab.list
+sudo apt-get update
+sudo apt-get install teralab</pre>
+
+<h2>Stable</h2>
+<p>The stable suite (<code>trixie</code>) is live and signed, but intentionally
+empty until the v1.6.0 final release. Replace
+<code>trixie-prerelease</code> with <code>trixie</code> above when it ships.</p>
+
+<p>Signing key:
+<a href="teralab-archive-keyring.gpg">teralab-archive-keyring.gpg</a>
+(FBB86301 EAC64BA4 F362EE89 260AB317 ED144E2B).</p>
+</body>
+</html>
