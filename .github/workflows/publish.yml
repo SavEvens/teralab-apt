@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       release_tag:
-        description: "Published TeraLab release tag (e.g. v1.6.0)"
+        description: "Published TeraLab release tag (e.g. v1.6.0 or v1.6.0-rc1); prereleases publish to the prerelease suite"
         required: true
         type: string
 
@@ -39,8 +39,9 @@ jobs:
 
           RELEASE_TAG="${DISPATCH_TAG:-$MANUAL_TAG}"
 
-          if [[ ! "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
-            echo "Invalid or missing stable release tag: $RELEASE_TAG"
+          if [[ ! "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-rc[0-9]+)?$ ]]; then
+            echo "Invalid or missing release tag: $RELEASE_TAG"
+            echo "Expected vMAJOR.MINOR.PATCH or vMAJOR.MINOR.PATCH-rcN."
             exit 1
           fi
 
@@ -93,12 +94,16 @@ jobs:
             exit 1
           fi
 
-          if [[ "$IS_PRERELEASE" == "true" ]]; then
-            echo "Refusing to publish a prerelease."
-            exit 1
-          fi
+          # Route by the release's prerelease flag; the tag shape must agree
+          # (scripts/deb-version.sh fails closed on any mismatch, so an rc
+          # can never land in stable or a final in prerelease).
+          ROUTING="$(source/scripts/deb-version.sh suite "$RELEASE_TAG" "$IS_PRERELEASE")"
+          eval "$ROUTING"
 
-          echo "Verified published stable release: $TAG"
+          echo "SUITE=$SUITE" >> "$GITHUB_ENV"
+          echo "CODENAME=$CODENAME" >> "$GITHUB_ENV"
+
+          echo "Verified published release: $TAG (suite=$SUITE codename=$CODENAME)"
 
       - name: Import and unlock signing key
         env:
@@ -192,7 +197,7 @@ jobs:
           VERSION=$(dpkg-deb -f "$DEB" Version)
           ARCH=$(dpkg-deb -f "$DEB" Architecture)
 
-          EXPECTED_VERSION="${RELEASE_TAG#v}-1"
+          EXPECTED_VERSION="$(source/scripts/deb-version.sh version "$RELEASE_TAG")"
 
           if [[ "$PACKAGE" != "teralab" ]]; then
             echo "Unexpected package name: $PACKAGE"
@@ -232,13 +237,24 @@ jobs:
             "$STATE_DIR/conf/distributions"
 
           # Avoid duplicate-version errors when recovering a previous run.
-          if reprepro -b "$STATE_DIR" list trixie teralab |
+          if reprepro -b "$STATE_DIR" list "$CODENAME" teralab |
             grep -Fq "teralab $PACKAGE_VERSION"; then
-            echo "TeraLab $PACKAGE_VERSION is already in the repository."
+            echo "TeraLab $PACKAGE_VERSION is already in the $SUITE suite."
             echo "Skipping duplicate import."
           else
-            reprepro -b "$STATE_DIR" includedeb trixie "$DEB_PATH"
+            reprepro -b "$STATE_DIR" includedeb "$CODENAME" "$DEB_PATH"
           fi
+
+      # Re-export every suite, not just the imported one: this keeps both
+      # Release files signed and fresh, and creates the (possibly empty)
+      # suite that has never received a package yet.
+      - name: Export all suites
+        run: |
+          set -euo pipefail
+
+          STATE_DIR="$GITHUB_WORKSPACE/apt-state/state"
+
+          reprepro -b "$STATE_DIR" export
 
       - name: Save persistent repository state
         run: |
@@ -252,7 +268,7 @@ jobs:
 
           if ! git -C apt-state diff --cached --quiet; then
             git -C apt-state commit \
-              -m "Publish TeraLab ${RELEASE_TAG}"
+              -m "Publish TeraLab ${RELEASE_TAG} (${SUITE})"
 
             git -C apt-state push origin HEAD:apt-state
           else
@@ -269,8 +285,16 @@ jobs:
           cp -a apt-state/state/pool public/
 
           cp source/teralab-archive-keyring.gpg public/
+          cp source/index.html public/
 
           touch public/.nojekyll
+
+          # Both suites must exist and be signed before deploying; refuse
+          # to publish a half-generated repository.
+          for codename in trixie trixie-prerelease; do
+            test -s "public/dists/$codename/Release"
+            test -s "public/dists/$codename/Release.gpg"
+          done
 
           echo "Prepared public repository contents:"
           find public -maxdepth 3 -type f | sort

@@ -6,3 +6,12 @@ Architectures: amd64
 Components: main
 Description: TeraLab APT repository for Debian 13 (Trixie)
 SignWith: yes
+
+Origin: SavEvens
+Label: TeraLab
+Suite: prerelease
+Codename: trixie-prerelease
+Architectures: amd64
+Components: main
+Description: TeraLab prerelease APT repository for Debian 13 (Trixie)
+SignWith: yes

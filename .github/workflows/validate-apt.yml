@@ -20,6 +20,31 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y reprepro gnupg gpg-agent dpkg-dev
 
+      - name: Test release tag mapping and suite routing
+        run: |
+          set -euo pipefail
+
+          SCRIPT="$GITHUB_WORKSPACE/scripts/deb-version.sh"
+          chmod +x "$SCRIPT"
+
+          [[ "$("$SCRIPT" version v1.6.0)" == "1.6.0-1" ]]
+          [[ "$("$SCRIPT" version v1.6.0-rc1)" == "1.6.0~rc1-1" ]]
+          [[ "$("$SCRIPT" version v1.6.0-rc10)" == "1.6.0~rc10-1" ]]
+
+          # Tilde ordering: an rc must sort before its final release.
+          dpkg --compare-versions "1.6.0~rc1-1" lt "1.6.0-1"
+
+          [[ "$("$SCRIPT" suite v1.6.0 false)" == $'SUITE=stable\nCODENAME=trixie' ]]
+          [[ "$("$SCRIPT" suite v1.6.0-rc1 true)" == $'SUITE=prerelease\nCODENAME=trixie-prerelease' ]]
+
+          # Fail-closed mismatches and malformed tags.
+          ! "$SCRIPT" suite v1.6.0-rc1 false
+          ! "$SCRIPT" suite v1.6.0 true
+          ! "$SCRIPT" version v1.6.0-beta1
+          ! "$SCRIPT" version 1.6.0
+
+          echo "Release tag mapping and suite routing tests passed."
+
       - name: Import and unlock signing key
         env:
           APT_GPG_PRIVATE_KEY: ${{ secrets.APT_GPG_PRIVATE_KEY }}
@@ -67,7 +92,7 @@ jobs:
 
           cat > "$RUNNER_TEMP/test-package/DEBIAN/control" <<'EOF'
           Package: teralab-apt-validation
-          Version: 0.0.1
+          Version: 0.0.1~rc1-1
           Section: misc
           Priority: optional
           Architecture: amd64
@@ -77,7 +102,7 @@ jobs:
 
           dpkg-deb --build \
             "$RUNNER_TEMP/test-package" \
-            "$RUNNER_TEMP/teralab-apt-validation_0.0.1_amd64.deb"
+            "$RUNNER_TEMP/teralab-apt-validation_0.0.1~rc1-1_amd64.deb"
 
       - name: Generate and sign temporary APT repository
         env:
@@ -88,22 +113,30 @@ jobs:
           REPO="$RUNNER_TEMP/test-repository"
           mkdir -p "$REPO/conf"
 
-          cat > "$REPO/conf/distributions" <<EOF
-          Origin: SavEvens
-          Label: TeraLab Validation
-          Suite: stable
-          Codename: trixie
-          Architectures: amd64
-          Components: main
-          Description: Temporary TeraLab APT validation repository
-          SignWith: ${APT_GPG_KEY_ID}
-          EOF
+          # Use the production distribution config (stable + prerelease),
+          # substituting only the signing key, exactly as publish.yml does.
+          cp "$GITHUB_WORKSPACE/conf/distributions" "$REPO/conf/distributions"
+          sed -i "s/^SignWith:.*/SignWith: ${APT_GPG_KEY_ID}/" \
+            "$REPO/conf/distributions"
 
-          reprepro -b "$REPO" includedeb trixie \
-            "$RUNNER_TEMP/teralab-apt-validation_0.0.1_amd64.deb"
+          # The dummy rc package goes to prerelease only; stable stays empty.
+          reprepro -b "$REPO" includedeb trixie-prerelease \
+            "$RUNNER_TEMP/teralab-apt-validation_0.0.1~rc1-1_amd64.deb"
 
-          test -s "$REPO/dists/trixie/Release"
-          test -s "$REPO/dists/trixie/Release.gpg"
+          # Export every suite, mirroring publish.yml.
+          reprepro -b "$REPO" export
+
+          for codename in trixie trixie-prerelease; do
+            test -s "$REPO/dists/$codename/Release"
+            test -s "$REPO/dists/$codename/Release.gpg"
+          done
+
+          # Stable is empty; prerelease carries the dummy rc package.
+          ! grep -q '^Package:' "$REPO/dists/trixie/main/binary-amd64/Packages"
+          grep -q '^Package: teralab-apt-validation$' \
+            "$REPO/dists/trixie-prerelease/main/binary-amd64/Packages"
+          grep -q '^Version: 0.0.1~rc1-1$' \
+            "$REPO/dists/trixie-prerelease/main/binary-amd64/Packages"
 
           echo "REPO=$REPO" >> "$GITHUB_ENV"
 
@@ -111,12 +144,14 @@ jobs:
         run: |
           set -euo pipefail
 
-          gpgv \
-            --keyring "$GITHUB_WORKSPACE/teralab-archive-keyring.gpg" \
-            "$REPO/dists/trixie/Release.gpg" \
-            "$REPO/dists/trixie/Release"
+          for codename in trixie trixie-prerelease; do
+            gpgv \
+              --keyring "$GITHUB_WORKSPACE/teralab-archive-keyring.gpg" \
+              "$REPO/dists/$codename/Release.gpg" \
+              "$REPO/dists/$codename/Release"
+          done
 
-          echo "APT repository signature verified successfully."
+          echo "APT repository signatures verified successfully (stable + prerelease)."
 
       - name: Test APT client access
         run: |
@@ -142,13 +177,21 @@ jobs:
             "$APT_KEY" \
             /etc/apt/keyrings/teralab-archive-keyring.gpg
 
-          echo "deb [arch=amd64 signed-by=/etc/apt/keyrings/teralab-archive-keyring.gpg] file:$REPO trixie main" \
-            | sudo tee /etc/apt/sources.list.d/teralab-validation.list
+          {
+            echo "deb [arch=amd64 signed-by=/etc/apt/keyrings/teralab-archive-keyring.gpg] file:$REPO trixie main"
+            echo "deb [arch=amd64 signed-by=/etc/apt/keyrings/teralab-archive-keyring.gpg] file:$REPO trixie-prerelease main"
+          } | sudo tee /etc/apt/sources.list.d/teralab-validation.list
 
           sudo apt-get update
 
           echo "Checking package availability..."
           apt-cache policy teralab-apt-validation
+
+          # Candidate must be the rc dummy, offered by the prerelease suite.
+          apt-cache policy teralab-apt-validation |
+            grep -q 'Candidate: 0.0.1~rc1-1'
+          apt-cache policy teralab-apt-validation |
+            grep -q 'trixie-prerelease'
 
           apt-cache show teralab-apt-validation |
             grep -E '^(Package|Version|Architecture):'
