@@ -5,33 +5,33 @@ Origin: SavEvens
 Label: TeraLab
 Suite: prerelease
 Codename: trixie-prerelease
-Date: Thu, 10 Dec 2026 03:56:26 UTC
+Date: Fri, 11 Dec 2026 01:25:02 UTC
 Architectures: amd64
 Components: main
 Description: TeraLab prerelease APT repository for Debian 13 (Trixie)
 MD5Sum:
- 90ba1226aeb4cbd94211152ad89e1c64 885 main/binary-amd64/Packages
- 6939ff730031cfa6331f1423d90e9702 611 main/binary-amd64/Packages.gz
+ 1da6863db0ba04942864805a34d8c041 885 main/binary-amd64/Packages
+ 45f02d75b79b121f067ad6fa8e6eb881 607 main/binary-amd64/Packages.gz
  89549891467d4de3885f98712afa55bc 158 main/binary-amd64/Release
 SHA1:
- f550290c198926da43340b07a66cc4b0ffafcede 885 main/binary-amd64/Packages
- 841c2e891b65c94b6bbeaa615a4c8f2a866e0f16 611 main/binary-amd64/Packages.gz
+ 421b08f0652b3184ddd7117ddef0a3ff24c32eb6 885 main/binary-amd64/Packages
+ 7382f016887b03b6f91a10d13c2152b4a0d218cb 607 main/binary-amd64/Packages.gz
  23bebdcb01d4dc932eb96c74aa84a6c828225ebb 158 main/binary-amd64/Release
 SHA256:
- 24aa349ea8bef0b4844813cf703ed77e0ff2b7de1ce82c53b4d7dd23c5b5fb9f 885 main/binary-amd64/Packages
- 9473bd6b7315cfc44f633ff38aacaa8fe415ad4f1f8c0979d3f398b242715571 611 main/binary-amd64/Packages.gz
+ e556c0234440b2f8b1d242edbb939e4616c298f9cf3347bc22b61c331b1d0937 885 main/binary-amd64/Packages
+ 51dd1f0b3cb856940d6b01e4475013160ec1ef496aa444dea78585b1c2c8d88a 607 main/binary-amd64/Packages.gz
  5a7d0fe19ee1792335755273d43527c890e944a1c87f2e65de31f53cf7b77a13 158 main/binary-amd64/Release
 -----BEGIN PGP SIGNATURE-----
 
-iQGzBAEBCgAdFiEE+7hjAerGS6TzYu6JJgqzF+0UTisFAmsaIuoACgkQJgqzF+0U
-Tivmegv9EgnSwl0vgqMIUyEmlx+s9d7avzx//AdCIrh9r+uh3uyml6vHi9ibkeTH
-UzIFdaIzob4iL+hsEdN0K+jkAFME2TR3nmXuzkx9FinLzzceOUHwuPhDYQjJSl3k
-A2DAqlJ3ojHii6ixqzZ402H65WowhCOJ3rWuIm6ZwH6PN9nszzkri/PT4R+00OkR
-edJY/yFtfQpIFfe59p/7NapSImL37MCLmaZT4qurumFtNVbLprRGV/wxC0FYvQ8h
-ZNko382n9k0y8TcrP3NY8+tN8J52WQzjof6RUy42zPgEwl/Xef9Vdd/R+XvqrwWL
-0QKCjZwyxLHkNq40blwgOgk8DEdY0vh5OCFUNDOcRK5i2pOv988UB8isE9gL9pAb
-Q9f1sHKorIYPG5YDuoWFJ1sc9rjAwjBaAEzpIei/tBo0YFFNqVK6Q3osmxA41M1u
-iJn2OqBm8kXXJSuVkd9p0py+Gvx3+0ZYUw8upG5IbnnxW+sxY5BmTCOIttZ0wAS4
-7Mo4TAiD
-=E0o0
+iQGzBAEBCgAdFiEE+7hjAerGS6TzYu6JJgqzF+0UTisFAmsbUO4ACgkQJgqzF+0U
+Tiv1Bwv/VfRPRJnbmIhR18WEOm5L5VsHrdTONKPtd6iSSz0ZLtaYmXo63s6Liper
+efnD+ohKsCIECly+s4enuhVsxxZEeFhVwtXCIF21hW9AcmCC1GMDKBUVkkNqm9sR
+kTKOdfbUqTG7zwbdT+8p9Q2fdvMcj6kH/pbqjbvd3otX4uFWkojNzHAjdbpTT/Db
+lNzTPtMivHevBuHs5eQvGuQde8DdiNPjPW2aogrnJEjcTK4cCfowaCAfqwJr/Oi0
+ptRDOEhto07XHZaKzaXk/WDEGyrZW+/hBl0f2gyGrdhVrmZtXUuufbL8/JboeTjJ
+rELLe98+LVSBwhApawGOv8CrU3kQtSPgOje5+B59moe2MyF6z4pugKHBAd6kMh5G
+g8i6RLf8HMv3O597BLcZkn4Udl+DR1tw+RZhGqzf5E8JAHgkrfgZg+Bsl3Nj2gwa
+moEZM3HFcDCo/x1aP6vhPkvcb7YBuF185dFYpQ0qlAUrNrj9LK2MvHrY9SLBpkRw
+t5X+Jnfc
+=hbHy
 -----END PGP SIGNATURE-----
