@@ -2,19 +2,19 @@ Origin: SavEvens
 Label: TeraLab
 Suite: prerelease
 Codename: trixie-prerelease
-Date: Fri, 11 Dec 2026 01:25:02 UTC
+Date: Sun, 13 Dec 2026 04:07:43 UTC
 Architectures: amd64
 Components: main
 Description: TeraLab prerelease APT repository for Debian 13 (Trixie)
 MD5Sum:
- 1da6863db0ba04942864805a34d8c041 885 main/binary-amd64/Packages
- 45f02d75b79b121f067ad6fa8e6eb881 607 main/binary-amd64/Packages.gz
+ e61bfaf9fb9f98fe1990ace8bc2c3329 885 main/binary-amd64/Packages
+ ed479af403113caf3cb2b1e56e90bb49 609 main/binary-amd64/Packages.gz
  89549891467d4de3885f98712afa55bc 158 main/binary-amd64/Release
 SHA1:
- 421b08f0652b3184ddd7117ddef0a3ff24c32eb6 885 main/binary-amd64/Packages
- 7382f016887b03b6f91a10d13c2152b4a0d218cb 607 main/binary-amd64/Packages.gz
+ d5d986295bfab049743f224cb95419bc458ac303 885 main/binary-amd64/Packages
+ 445a1242051427d6bae084490ceed6b2aa3dfefb 609 main/binary-amd64/Packages.gz
  23bebdcb01d4dc932eb96c74aa84a6c828225ebb 158 main/binary-amd64/Release
 SHA256:
- e556c0234440b2f8b1d242edbb939e4616c298f9cf3347bc22b61c331b1d0937 885 main/binary-amd64/Packages
- 51dd1f0b3cb856940d6b01e4475013160ec1ef496aa444dea78585b1c2c8d88a 607 main/binary-amd64/Packages.gz
+ d0c3191219f5a11a801c981ec69342d5ec94ba770cd6261fbd5372f56b526ed3 885 main/binary-amd64/Packages
+ 11326c862aca0b34e6d940217f5c3051f9a1ffe999e25f9c783d9f7eda077b1d 609 main/binary-amd64/Packages.gz
  5a7d0fe19ee1792335755273d43527c890e944a1c87f2e65de31f53cf7b77a13 158 main/binary-amd64/Release

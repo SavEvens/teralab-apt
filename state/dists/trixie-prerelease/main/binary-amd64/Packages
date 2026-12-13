@@ -1,18 +1,18 @@
 Package: teralab
-Version: 1.6.0~rc2-1
+Version: 1.6.0~rc3-1
 Architecture: amd64
 Maintainer: SavEvens <sevens@sevensprojects.net>
-Installed-Size: 25659
+Installed-Size: 25682
 Depends: acl, apache2, php8.4-fpm, php8.4-cli, php8.4-sqlite3, php8.4-mbstring, php8.4-xml, qemu-system-x86, qemu-utils, logrotate, tshark, wireshark-common
 Recommends: vpcs
 Suggests: teralab-dynamips
 Homepage: https://github.com/SavEvens/TeraLab
 Priority: optional
 Section: net
-Filename: pool/main/t/teralab/teralab_1.6.0~rc2-1_amd64.deb
-Size: 12334042
-SHA256: 4f5ebe9445b262cd5e7fcbefc301297a1be7c587e1a53adb33421712e7b84e32
-SHA1: 8ab3905511217c055cf050e61859c55d1497f606
-MD5sum: 17dee7c6c77a650a2998950803c34a2e
+Filename: pool/main/t/teralab/teralab_1.6.0~rc3-1_amd64.deb
+Size: 12344286
+SHA256: e74cc488fa43b4fd0049b610a39b04c7b4f8ec8827ce6f9a0a9f1e9e5ea2e50e
+SHA1: 5099688e0e63bf1f8188eb98dbdd14baefdd9f43
+MD5sum: 3911ca1e3db9cf1a00b69ba18acd0d45
 Description: TeraLab is an open-source network lab platform derived from UNetLab. It runs QEMU, IOL, Dynamips and VPCS nodes through an unprivileged agent, with a SQLite-backed PHP API and a Vue user interface served by Apache and PHP-FPM.
 
