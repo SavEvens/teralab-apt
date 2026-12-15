@@ -2,19 +2,19 @@ Origin: SavEvens
 Label: TeraLab
 Suite: stable
 Codename: trixie
-Date: Sun, 13 Dec 2026 04:07:43 UTC
+Date: Tue, 15 Dec 2026 03:03:19 UTC
 Architectures: amd64
 Components: main
 Description: TeraLab APT repository for Debian 13 (Trixie)
 MD5Sum:
- d41d8cd98f00b204e9800998ecf8427e 0 main/binary-amd64/Packages
- 7029066c27ac6f5ef18d660d5741979a 20 main/binary-amd64/Packages.gz
+ 1a5049a75024a9cdce60eb8005f48482 877 main/binary-amd64/Packages
+ 7712a6dbe852d14edaf6e6308ec2f310 602 main/binary-amd64/Packages.gz
  83424f1ccc069bd6b025b60bc2dc2242 143 main/binary-amd64/Release
 SHA1:
- da39a3ee5e6b4b0d3255bfef95601890afd80709 0 main/binary-amd64/Packages
- 46c6643f07aa7f6bfe7118de926b86defc5087c4 20 main/binary-amd64/Packages.gz
+ 56cd707fe62bc90604b8ed107b24a1de327b1e44 877 main/binary-amd64/Packages
+ c116fd82ce399b0c2079f882d2f426c225c574bf 602 main/binary-amd64/Packages.gz
  94efbd36a39a5730a43b375a1efd842378ad4311 143 main/binary-amd64/Release
 SHA256:
- e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 0 main/binary-amd64/Packages
- 59869db34853933b239f1e2219cf7d431da006aa919635478511fabbfc8849d2 20 main/binary-amd64/Packages.gz
+ c21f5c54df7ca7f65cc8125ce4457012f8d8dd4b9e47d8d99e33066cc6ff9cf5 877 main/binary-amd64/Packages
+ ebc016b5f85d0749afc5b68bbb8056230e4be63198bdc8a0703aedaf2db23906 602 main/binary-amd64/Packages.gz
  e7ca50793b6fb3c4a454acac6e41cc93d95cb72d0bf7533eb86b0313916bb825 143 main/binary-amd64/Release
